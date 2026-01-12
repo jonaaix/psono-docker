@@ -66,6 +66,18 @@ docker compose up -d
 
 You can now log in at `https://<YOUR-DOMAIN>`.
 
+
+### 4. Setup cleaning cronjob
+On the host, execute 
+```
+crontab -e
+```
+
+Add the line and make sure to replace the path to your settings.yaml
+```
+30 2 * * * /usr/bin/docker run --rm -v absolute-path-to-your/settings.yaml:/root/.psono_server/settings.yaml psono/psono-combo:latest python3 ./psono/manage.py cleartoken >> /var/log/cron.log 2>&1
+```
+
 ---
 
 ## 🔄 Updates
