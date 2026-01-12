@@ -1,0 +1,14 @@
+.DS_Store
+.idea
+.vscode
+
+# Environment Variables
+.env
+
+# Local Docker Compose Configuration
+compose.yaml
+compose.yml
+
+# Actual Configuration Files (contain secrets)
+config/config.json
+config/settings.yaml

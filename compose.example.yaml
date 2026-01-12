@@ -1,0 +1,49 @@
+services:
+   # ---------------------------------------------------------
+   # SERVICE 1: DATABASE (PostgreSQL)
+   # ---------------------------------------------------------
+   psono-db:
+      image: postgres:18-alpine
+      restart: unless-stopped
+      environment:
+         - POSTGRES_USER=${POSTGRES_USER}
+         - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+         - POSTGRES_DB=${POSTGRES_DB:-psono}
+      volumes:
+         - psono_db_data:/var/lib/postgresql/data
+      networks:
+         - default
+
+   # ---------------------------------------------------------
+   # SERVICE 2: APPLICATION (Psono Combo)
+   # ---------------------------------------------------------
+   psono-combo:
+      image: psono/psono-combo:latest
+      restart: unless-stopped
+
+      sysctls:
+         - net.core.somaxconn=65535
+
+      volumes:
+         - ./config/server/settings.yaml:/root/.psono_server/settings.yaml:ro
+         - ./config/client/config.json:/usr/share/nginx/html/config.json:ro
+         - ./config/client/config.json:/usr/share/nginx/html/portal/config.json:ro
+
+      depends_on:
+         - psono-database
+
+      # Reverse Proxy Integration
+      labels:
+         caddy_0: ${SERVICE_DOMAIN}
+         caddy_0.reverse_proxy: "{{upstreams 80}}"
+
+      networks:
+         - default
+         - main-proxy
+
+volumes:
+   psono_db_data:
+
+networks:
+   main-proxy:
+      external: true
